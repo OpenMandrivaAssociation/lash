@@ -10,7 +10,7 @@
 Summary:	Linux Audio Session Handler
 Name:		lash
 Version:	0.6.0
-Release:	0.rc2.3
+Release:	0.rc2.4
 License:	GPLv2+
 Group:		Sound
 URL:		https://www.nongnu.org/lash/
@@ -33,14 +33,12 @@ BuildRequires:	pkgconfig(alsa)
 BuildRequires:	libxml2-devel
 BuildRequires:	readline-devel 
 BuildRequires:	imagemagick
-BuildRequires:	pkgconfig(python2)
 BuildRequires:	pkgconfig(gtk+-2.0)
 BuildRequires:	pkgconfig(jack)
 BuildRequires:	pkgconfig(uuid)
 BuildRequires:	pkgconfig(libtirpc)
 BuildRequires:	pkgconfig(dbus-1)
 BuildRequires:	swig
-Requires:	python2
 
 %description
 LASH is a session management system for JACK and ALSA audio applications on
@@ -71,14 +69,6 @@ Obsoletes:	%{badevname} < %{version}-%{release}
 %description -n %{develname}
 Libraries and includes files for developing programs based on %{name}.
 
-%package -n python2-%{name}
-Summary:	Python2 bindings for the LASH audio session handler
-Group:		Development/Python
-Requires:	%{name} = %{version}-%{release}
-
-%description -n python2-%{name}
-Python bindings for the LASH audio session handler.
-
 %prep
 %setup -qn %{name}-%{version}.594
 %patch 0 -p1
@@ -90,18 +80,9 @@ Python bindings for the LASH audio session handler.
 %patch 4 -p1
 %endif
 %build
-export PYTHON=%__python2
 autoreconf -fi -Im4
-#export CFLAGS="%%{optflags} -D_GNU_SOURCE"
-# pylash calls Python directly. libpython is not on the libtool link line.
-export LIBS="-ldl -lpthread -ltirpc -lm -lpython2.7"
 
-#perl -pi -e 's|lib/python|%%{_lib}/python||g' configure
-
-%configure	--disable-static
-# To fix python installation path
-perl -pi -e 's|${prefix}/lib/python2.7|${prefix}/%{_lib}/python%{py2_ver}|g' Makefile
-perl -pi -e 's|${prefix}/lib/python2.7|${prefix}/%{_lib}/python%{py2_ver}|g' pylash/Makefile
+%configure	--disable-static --without-python
 
 %make_build LIBTOOL=slibtool-shared
 										
@@ -147,6 +128,3 @@ find %{buildroot} -name '*.la' -delete
 %{_includedir}/*
 %{_libdir}/*.so
 %{_libdir}/pkgconfig/*
-
-%files -n python2-%{name}
-%{python2_sitearch}/*
