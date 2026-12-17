@@ -83,7 +83,8 @@ Libraries and includes files for developing programs based on %{name}.
 autoreconf -fi -Im4
 
 # xdrmem_create and xdr_double come from libtirpc, not libc.
-export LIBS="-ltirpc"
+# lash_synth calls sin and exp.
+export LIBS="-ltirpc -lm"
 %configure	--disable-static --without-python
 
 %make_build LIBTOOL=slibtool-shared
