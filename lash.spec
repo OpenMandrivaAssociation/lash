@@ -82,6 +82,8 @@ Libraries and includes files for developing programs based on %{name}.
 %build
 autoreconf -fi -Im4
 
+# xdrmem_create and xdr_double come from libtirpc, not libc.
+export LIBS="-ltirpc"
 %configure	--disable-static --without-python
 
 %make_build LIBTOOL=slibtool-shared
