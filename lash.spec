@@ -3,14 +3,15 @@
 %global _disable_lto 1
 
 %define major 1
-%define libname %mklibname %{name} %{major}
-%define develname %mklibname %{name} -d
-%define badevname %mklibname -d lash 1
+# ladish already publishes lib64lash1 1.3. Its SONAME is liblash.so.
+# This library's SONAME is liblash.so.1, so it needs a different package name.
+%define libname %mklibname %{name} 1.1
 
 Summary:	Linux Audio Session Handler
 Name:		lash
+Requires:	python%{pyver}dist(dbus-python)
 Version:	0.6.0
-Release:	0.rc2.4
+Release:	0.rc2.5
 License:	GPLv2+
 Group:		Sound
 URL:		https://www.nongnu.org/lash/
@@ -22,6 +23,8 @@ Patch2:		lash-0.5.4-mga-texi2html_Makefile.am.patch
 Patch3:		lash-0.6.0-fix-format-string.patch
 #on aarch64 not provided 'gregs' or may be it have other name? 
 Patch4:		lash-0.6.0-arm-compile.patch
+# lash_control is Python 2 syntax and mixes tabs with spaces
+Patch5:		lash-0.6.0-python3-control.patch
 
 BuildRequires:	autoconf
 BuildRequires:	automake
@@ -57,24 +60,13 @@ Group:		System/Libraries
 %description -n %{libname}
 Dynamic libraries from %{name}.
 
-%package -n %{develname}
-Summary:	Header files and static libraries from %{name}
-Group:		Development/C
-Requires:	%{libname} >= %{version}-%{release}
-Provides:	lib%{name}-devel = %{version}-%{release}
-Provides:	%{name}-devel = %{version}-%{release} 
-Obsoletes:	%{name}-devel < %{version}-%{release}
-Obsoletes:	%{badevname} < %{version}-%{release}
-
-%description -n %{develname}
-Libraries and includes files for developing programs based on %{name}.
-
 %prep
 %setup -qn %{name}-%{version}.594
 %patch 0 -p1
 %patch 1 -p1
 %patch 2 -p0
 %patch 3 -p1
+%patch 5 -p1
 
 %ifarch %{armx}
 %patch 4 -p1
@@ -113,6 +105,13 @@ cp icons/lash_16px.png %{buildroot}%{_iconsdir}/hicolor/16x16/apps/%{name}.png
 
 find %{buildroot} -name '*.la' -delete
 
+# Development files collide with ladish: liblash.so, the headers, and the pc file.
+rm -f %{buildroot}%{_libdir}/liblash.so
+rm -f %{buildroot}%{_libdir}/pkgconfig/lash-1.0.pc
+rmdir %{buildroot}%{_libdir}/pkgconfig 2>/dev/null || :
+rm -rf %{buildroot}%{_includedir}/lash-1.0
+rmdir %{buildroot}%{_includedir} 2>/dev/null || :
+
 #% find_lang %{name}
 
 %files
@@ -126,8 +125,3 @@ find %{buildroot} -name '*.la' -delete
 
 %files -n %{libname}
 %{_libdir}/*.so.%{major}*
-
-%files -n %{develname}
-%{_includedir}/*
-%{_libdir}/*.so
-%{_libdir}/pkgconfig/*
